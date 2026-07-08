@@ -1,0 +1,228 @@
+package com.example.ut.variables93
+import java.util.Scanner
+
+/**
+ * Project: variables 93
+ * From: com.example.ut.variables93
+ * Created by: karla
+ * On: 07/07/2026
+ * All rights reserved: 2026
+ */
+
+
+
+
+val titulos = mutableListOf<String>()
+val autores = mutableListOf<String>()
+val ejemplares = mutableListOf<Int>()
+
+fun main() {
+    val teclado = Scanner(System.`in`)
+    var opcion: Int
+
+    do {
+
+        println("========= BIBLIOTECA ESCOLAR =========")
+        println("1. Registrar libro")
+        println("2. Registrar préstamo")
+        println("3. Consultar libro")
+        println("4. Mostrar estadísticas")
+        println("5. Salir")
+        print("Seleccione una opción: ")
+
+        if (teclado.hasNextInt()) {
+            opcion = teclado.nextInt()
+            teclado.nextLine()
+
+            when (opcion) {
+                1 -> registrarLibro(teclado)
+                2 -> registrarPrestamo(teclado)
+                3 -> consultarLibro(teclado)
+                4 -> mostrarEstadisticas()
+                5 -> println("\nFinalizando el programa. ¡Hasta luego!")
+                else -> println("Opción no válida. Intente de nuevo.\n")
+            }
+        } else {
+            println("Error: Por favor, seleccione un número del 1 al 5.\n")
+            teclado.nextLine()
+            opcion = 0
+        }
+    } while (opcion != 5)
+}
+
+
+fun buscarLibroPorTitulo(tituloBuscado: String): Int {
+    for (i in 0 until titulos.size) {
+        if (titulos[i].equals(tituloBuscado, ignoreCase = true)) {
+            return i
+        }
+    }
+    return -1
+}
+
+fun registrarLibro(teclado: Scanner) {
+    println("\n--- Opción 1. Registrar libro ---")
+
+    print("Título: ")
+    val titulo = teclado.nextLine().trim()
+    if (titulo.isEmpty()) {
+        println("Error: No se permiten títulos vacíos.\n")
+        return
+    }
+
+
+    if (buscarLibroPorTitulo(titulo) != -1) {
+        println("Error: No se permiten libros duplicados.\n")
+        return
+    }
+
+    print("Autor: ")
+    val autor = teclado.nextLine().trim()
+    if (autor.isEmpty()) {
+        println("Error: No se permiten autores vacíos.\n")
+        return
+    }
+
+    print("Cantidad de ejemplares disponibles: ")
+    if (!teclado.hasNextInt()) {
+        println("Error: Debe ingresar un número entero válido.\n")
+        teclado.nextLine()
+        return
+    }
+    val cantidad = teclado.nextInt()
+    teclado.nextLine()
+
+    if (cantidad <= 0) {
+        println("Error: La cantidad inicial debe ser mayor que cero.\n")
+        return
+    }
+
+    titulos.add(titulo)
+    autores.add(autor)
+    ejemplares.add(cantidad)
+
+    println("¡Libro registrado exitosamente!\n")
+}
+
+fun registrarPrestamo(teclado: Scanner) {
+    println("\n--- Opción 2. Registrar préstamo ---")
+    if (titulos.isEmpty()) {
+        println("La biblioteca está vacía. Registre un libro primero.\n")
+        return
+    }
+
+    print("Nombre del libro: ")
+    val nombreLibro = teclado.nextLine().trim()
+
+
+    val indice = buscarLibroPorTitulo(nombreLibro)
+    if (indice == -1) {
+        println("Error: El libro no existe.\n")
+        return
+    }
+
+    print("Cantidad de ejemplares solicitados: ")
+    if (!teclado.hasNextInt()) {
+        println("Error: Debe ingresar un número entero válido.\n")
+        teclado.nextLine()
+        return
+    }
+    val solicitados = teclado.nextInt()
+    teclado.nextLine()
+
+
+    if (solicitados <= 0) {
+        println("Error: La cantidad solicitada debe ser mayor que cero.\n")
+        return
+    }
+
+
+    val disponibles = ejemplares[indice]
+    if (solicitados > disponibles) {
+        println("Error: No puede prestar más libros de los disponibles (Disponibles actualmente: $disponibles).\n")
+        return
+    }
+
+    ejemplares[indice] = disponibles - solicitados
+    println("¡Préstamo realizado con éxito!\n")
+}
+
+fun consultarLibro(teclado: Scanner) {
+    println("\n--- Opción 3. Consultar libro ---")
+    if (titulos.isEmpty()) {
+        println("La biblioteca está vacía.\n")
+        return
+    }
+
+    print("Título a buscar: ")
+    val tituloBuscado = teclado.nextLine().trim()
+
+    val indice = buscarLibroPorTitulo(tituloBuscado)
+    if (indice == -1) {
+        println("El libro no se encuentra registrado.\n")
+        return
+    }
+
+    val disponibles = ejemplares[indice]
+
+    val estado = when {
+        disponibles == 0 -> "Agotado"
+        disponibles in 1..2 -> "Pocas existencias"
+        else -> "Disponible"
+    }
+
+
+    println("Título: ${titulos[indice]}")
+    println("Autor: ${autores[indice]}")
+    println("Ejemplares disponibles: $disponibles")
+    println("Estado: $estado\n")
+}
+
+
+fun mostrarEstadisticas() {
+    println("\n--- Opción 4. Mostrar estadísticas ---")
+    val totalLibros = titulos.size
+
+    if (totalLibros == 0) {
+        println("No hay libros en el sistema para generar estadísticas.\n")
+        return
+    }
+
+    var totalEjemplares = 0
+    var cantidadAgotados = 0
+    var cantidadDisponibles = 0
+
+    var indiceMayor = 0
+    var indiceMenor = 0
+
+    for (i in 0 until totalLibros) {
+        val actual = ejemplares[i]
+        totalEjemplares += actual
+
+
+        if (actual == 0) {
+            cantidadAgotados++
+        } else {
+            cantidadDisponibles++
+        }
+
+        if (actual > ejemplares[indiceMayor]) {
+            indiceMayor = i
+        }
+
+        if (actual < ejemplares[indiceMenor]) {
+            indiceMenor = i
+        }
+    }
+
+    val promedio = totalEjemplares.toDouble() / totalLibros
+
+
+    println("Total de libros registrados: $totalLibros")
+    println("Total de ejemplares disponibles: $totalEjemplares")
+    println("Promedio de ejemplares por libro: ${String.format("%.2f", promedio)}")
+    println("Libro con mayor cantidad de ejemplares: ${titulos[indiceMayor]} (${ejemplares[indiceMayor]} unds.)")
+    println("Libro con menor cantidad de ejemplares: ${titulos[indiceMenor]} (${ejemplares[indiceMenor]} unds.)")
+    println("Cantidad de libros agotados: $cantidadAgotados")
+    println("Cantidad de libros disponibles: $cantidadDisponibles\n")
+}
